@@ -1,13 +1,9 @@
-package com.message.queue.ltd.model;
+package com.message.queue.ltd;
 
 import com.google.gson.Gson;
 
-import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Course registration event payload published to RabbitMQ.
- */
 public record RegistrationMessage(
         String messageId,
         String studentId,
@@ -18,22 +14,19 @@ public record RegistrationMessage(
 
     public RegistrationMessage {
         if (messageId == null || messageId.isBlank()) {
-            throw new IllegalArgumentException("messageId must not be blank");
+            throw new IllegalArgumentException("messageId không được để trống");
         }
         if (studentId == null || studentId.isBlank()) {
-            throw new IllegalArgumentException("studentId must not be blank");
+            throw new IllegalArgumentException("Mã sinh viên không được để trống");
         }
         if (courseId == null || courseId.isBlank()) {
-            throw new IllegalArgumentException("courseId must not be blank");
+            throw new IllegalArgumentException("Mã môn học không được để trống");
         }
         if (credits <= 0) {
-            throw new IllegalArgumentException("credits must be positive");
+            throw new IllegalArgumentException("Số tín chỉ phải lớn hơn 0");
         }
     }
 
-    /**
-     * Creates a new registration message with a unique UUID messageId.
-     */
     public static RegistrationMessage create(String studentId, String courseId, int credits) {
         return new RegistrationMessage(
                 UUID.randomUUID().toString(),
@@ -48,11 +41,10 @@ public record RegistrationMessage(
     }
 
     public static RegistrationMessage fromJson(String json) {
-        Objects.requireNonNull(json, "json must not be null");
-        RegistrationMessage parsed = GSON.fromJson(json, RegistrationMessage.class);
-        if (parsed == null) {
-            throw new IllegalArgumentException("Unable to parse RegistrationMessage from JSON");
+        RegistrationMessage msg = GSON.fromJson(json, RegistrationMessage.class);
+        if (msg == null) {
+            throw new IllegalArgumentException("JSON không hợp lệ");
         }
-        return parsed;
+        return msg;
     }
 }
